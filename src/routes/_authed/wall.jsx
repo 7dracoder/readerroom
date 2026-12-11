@@ -24,12 +24,13 @@ export const Route = createFileRoute("/_authed/wall")({
 
 function ModeBadge({ mode }) {
   if (!mode) return null;
-  return mode === "safe" ? (
+  const { oasis, total } = mode;
+  return oasis === 0 ? (
     <span className="rounded-full border border-[#f59e0b] bg-[#f59e0b]/15 px-3 py-1 font-mono text-xs font-bold text-[#f59e0b]">SAFE MODE</span>
   ) : (
     <span className="flex items-center gap-2 rounded-full border border-[#22c55e] bg-[#22c55e]/15 px-3 py-1 font-mono text-xs font-bold text-[#22c55e]">
       <span className="h-2 w-2 animate-ping rounded-full bg-[#22c55e]" />
-      LIVE VIA OASIS
+      LIVE VIA OASIS{oasis < total ? ` · ${oasis}/${total} agents (rest in safe mode)` : ""}
     </span>
   );
 }
@@ -69,7 +70,7 @@ function WallPage() {
       say(`Room opened · ${res.segment_ids.length} crowd agents · ${voters} readers voting · run #${run_id.slice(-4)}`);
       const results = await Promise.all(res.segment_ids.map((segment_id) => call(() => fns.turn({ data: { run_id, segment_id } }))));
       const modes = results.filter(Boolean).map((r) => r.mode);
-      setMode(modes.includes("safe") ? "safe" : modes.length ? "oasis" : null);
+      setMode(modes.length ? { oasis: modes.filter((m) => m === "oasis").length, total: modes.length } : null);
       await call(() => fns.finish({ data: { run_id } }));
       say(`Run #${run_id.slice(-4)} closed`);
     }
@@ -169,16 +170,16 @@ function WallPage() {
         </p>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[30fr_45fr_25fr]">
-        <div ref={feedRef} className="order-3 lg:order-1">
+      <div className="grid gap-5 lg:grid-cols-[3fr_2fr] 2xl:grid-cols-[30fr_45fr_25fr]">
+        <div ref={feedRef} className="order-2 2xl:order-1">
           <AgentFeed reactions={revealed} rejected={rejected} system={system} segments={crowd.segments} live={busy === "run" && revealed.length === 0}>
             {run?.status === "running" || liveId ? <RoomInput runId={runId} /> : <p className="text-center text-xs text-white/40">The room takes messages only while a run is live.</p>}
           </AgentFeed>
         </div>
-        <div className="order-1 lg:order-2">
+        <div className="order-1 lg:col-span-2 2xl:order-2 2xl:col-span-1">
           <CrowdGrid segments={crowd.segments} personas={crowd.personas} reactions={revealed} live={busy === "run"} rewriteRun={isRewriteRun} />
         </div>
-        <div className="order-2 lg:order-3">
+        <div className="order-3">
           <LiveResults
             reactions={revealed}
             rejectedCount={rejected.length}

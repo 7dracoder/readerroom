@@ -14,14 +14,14 @@ function PersonaCard({ p, reaction, live, benched }) {
           transition={{ duration: 0.45 }}
           className={`flex h-full flex-col rounded-xl p-3 text-white shadow-lg ${v.bg}`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold">{p.name}</span>
-            <span className="flex items-center gap-1 font-mono text-xs font-black">
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <span className="truncate text-sm font-bold">{p.name}</span>
+            <span className="flex items-center gap-1 rounded bg-black/25 px-1.5 font-mono text-xs font-black">
               {reaction.verdict === "ROAST" && <Flame className="h-3.5 w-3.5" />}
               {reaction.verdict}
             </span>
           </div>
-          <p className="mt-2 line-clamp-4 flex-1 text-[15px] font-medium leading-snug">"{reaction.quote}"</p>
+          <p className="mt-2 line-clamp-4 flex-1 text-sm font-medium leading-snug">"{reaction.quote}"</p>
           <p className="font-mono text-[11px] opacity-80">comment#{reaction.comment_ref}</p>
         </motion.div>
       ) : (
