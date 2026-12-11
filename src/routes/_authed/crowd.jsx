@@ -180,8 +180,8 @@ function CrowdPage() {
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-100 font-semibold text-violet-700">{initials(persona.name)}</span>
                     <div>
                       <p className="text-lg font-semibold">{persona.name}</p>
-                      <p className="text-sm capitalize text-neutral-500">
-                        {seg.name} · persona {segPersonas.indexOf(persona) + 1} of {segPersonas.length}
+                      <p className="text-sm text-neutral-500">
+                        <span className="capitalize">{seg.name}</span> · persona {segPersonas.indexOf(persona) + 1} of {segPersonas.length}
                       </p>
                     </div>
                   </div>
