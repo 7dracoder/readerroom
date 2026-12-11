@@ -9,7 +9,9 @@ export const MEDIA_SECONDS = 2592000;
 export const veedKey = () => secrets.get("VEED_API_KEY");
 
 async function request(path, init = {}) {
-  const res = await fetch(API + path, { ...init, headers: { ...init.headers, Authorization: `Bearer ${veedKey()}` } });
+  // VEED reads the expiry header per request, so every call asks for the same window.
+  const headers = { ...init.headers, Authorization: `Bearer ${veedKey()}`, "X-Veed-Media-Expiration-Seconds": String(MEDIA_SECONDS) };
+  const res = await fetch(API + path, { ...init, headers });
   const body = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, job: body.data, message: body.error?.message ?? `VEED answered ${res.status}.` };
 }
@@ -18,7 +20,7 @@ async function request(path, init = {}) {
 export const submitTalkingVideo = ({ image_url, audio_url }) =>
   request("", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Veed-Media-Expiration-Seconds": String(MEDIA_SECONDS) },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ image_url, audio_url, resolution: "480p" }),
   });
 
