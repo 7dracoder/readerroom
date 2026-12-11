@@ -14,6 +14,8 @@ import useAdState from "@/hooks/useAdState";
 import useWall from "@/hooks/useWall";
 import { draftAdFromPage, rewriteAd, saveAd } from "@/lib/ad-fns";
 import GauntletBar from "@/components/live/GauntletBar";
+import BrandLogo from "@/components/live/BrandLogo";
+import RoomToggle from "@/components/live/RoomToggle";
 import { call } from "@/lib/call";
 import { rows } from "@/lib/rows";
 import { crowdTurn, finishRun, startRun } from "@/lib/run-fns";
@@ -43,6 +45,7 @@ function WallPage() {
   const [claims, setClaims] = useState([]);
   const [busy, setBusy] = useState("");
   const [liveId, setLiveId] = useState(null);
+  const [open, setOpen] = useState(false);
   const [mode, setMode] = useState(null);
   const [system, setSystem] = useState([]);
   const [crowd, setCrowd] = useState({ segments: [], personas: [] });
@@ -81,6 +84,7 @@ function WallPage() {
 
   async function test(rewrite_id, ad_id = ad?.id, keepBusy = false) {
     setBusy("run");
+    setOpen(true);
     setMode(null);
     const res = await call(() => fns.start({ data: { ad_id, rewrite_id } }));
     if (res) {
@@ -195,9 +199,10 @@ function WallPage() {
   return (
     <div className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-900 lg:p-6">
       <GauntletBar busy={!!busy} step={step} onRun={runGauntlet} />
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
+            <BrandLogo url={ad.product_url} name={ad.brand_name} />
             <span className="text-xs uppercase tracking-widest text-neutral-500">
               {ad.brand_name} · {isRewriteRun ? "rewritten ad, scored by the jury half only" : "original ad"}
             </span>
@@ -207,17 +212,6 @@ function WallPage() {
             </span>
             <ModeBadge mode={mode} />
           </div>
-          <h1 className="mt-2 text-3xl font-bold leading-tight lg:text-4xl">{shown.headline}</h1>
-          <p className="mt-1 max-w-3xl text-neutral-600">{shown.body}</p>
-          {claims.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {claims.map((c) => (
-                <span key={c.id} title={c.evidence || "Not on the product page"} className={`rounded-full px-3 py-1 text-xs font-medium ${c.status === "supported" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-                  {c.status === "supported" ? "✓" : "⚠"} {c.text}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {!original && (
@@ -244,6 +238,23 @@ function WallPage() {
         </div>
       </header>
 
+      <RoomToggle open={open} onToggle={() => setOpen((o) => !o)} reactions={revealed} />
+
+      <div className={open ? "space-y-5" : "hidden"}>
+      <div>
+        <h1 className="text-3xl font-bold leading-tight lg:text-4xl">{shown.headline}</h1>
+        <p className="mt-1 max-w-3xl text-neutral-600">{shown.body}</p>
+        {claims.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {claims.map((c) => (
+              <span key={c.id} title={c.evidence || "Not on the product page"} className={`rounded-full px-3 py-1 text-xs font-medium ${c.status === "supported" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                {c.status === "supported" ? "✓" : "⚠"} {c.text}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
       {canScore && (
         <p className="rounded-lg border-l-4 border-[#a855f7] bg-[#a855f7]/10 p-3 text-sm">
           <span className="font-semibold text-purple-700">New version:</span> {rewrite.headline}. {rewrite.body}
@@ -269,6 +280,7 @@ function WallPage() {
       </div>
 
       {original?.status === "complete" && rewriteRun?.status === "complete" && <BeforeAfter original={original} rewriteRun={rewriteRun} />}
+      </div>
     </div>
   );
 }
