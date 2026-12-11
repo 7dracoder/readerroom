@@ -22,7 +22,7 @@ export function parseLine(line) {
   const parts = String(line).split("|").map((s) => s.trim());
   if (parts.length < 4 || parts[0].toUpperCase() !== "REACTION") return null;
   const verdict = parts[2].toUpperCase();
-  const quote = parts[3].replace(/^["“]|["”]$/g, "").trim();
+  const quote = parts[3].replace(/^["“]+|["”]+$/g, "").trim();
   if (!parts[1] || !VERDICTS.includes(verdict) || !quote) return null;
   const ref = /^comment#(\d+)$/i.exec(parts[4] ?? "");
   const theme = /^theme:\s*(\w+)$/i.exec(parts[5] ?? "")?.[1]?.toLowerCase();

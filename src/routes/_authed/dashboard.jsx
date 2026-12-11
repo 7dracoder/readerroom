@@ -1,96 +1,69 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
-import FirewallLog from "@/components/editor/FirewallLog";
-import ResetDemoButton from "@/components/editor/ResetDemoButton";
-import { resetDemo } from "@/lib/server-fns";
+import RejectedLog from "@/components/RejectedLog";
+import { rows } from "@/lib/rows";
 
 export const Route = createFileRoute("/_authed/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard · ReaderBloc" }] }),
+  head: () => ({ meta: [{ title: "Earnings · ReaderRoom" }] }),
   component: DashboardPage,
 });
 
-const rows = (r) => (Array.isArray(r) ? r : r?.items ?? []);
 const money = (n) => `$${Math.round(n ?? 0).toLocaleString("en-US")}`;
-const SUMS = ["reader_savings_total", "commission_amount", "placement_fee", "platform_fee", "publisher_net"];
-const STATS = [
-  ["reader_savings_total", "Reader savings"],
-  ["commission_amount", "Publisher commission"],
-  ["placement_fee", "Placement fees"],
-  ["platform_fee", "ReaderBloc fee (20%)"],
-  ["publisher_net", "Publisher keeps"],
-];
 
 function DashboardPage() {
-  const reset = useServerFn(resetDemo);
   const [data, setData] = useState(null);
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
+  useEffect(() => {
     const E = base44.entities;
-    const [agg, deals, blocs, events] = await Promise.all([
-      E.Deal.aggregate({ query: {}, groupBy: "brand", sum: SUMS }),
-      E.Deal.filter({}, { sort: "-created_date", limit: 20 }),
-      E.Bloc.filter({}, { sort: "-created_date", limit: 20 }),
-      E.FirewallEvent.filter({}, { sort: "-created_date", limit: 20 }),
-    ]);
-    const totals = Object.fromEntries(SUMS.map((k) => [k, (agg.rows ?? []).reduce((t, r) => t + (r[`sum_${k}`] ?? 0), 0)]));
-    setData({ totals, deals: rows(deals), blocs: rows(blocs), events: rows(events) });
+    Promise.all([
+      E.Payout.aggregate({ groupBy: "status", sum: ["amount", "publisher_amount", "platform_amount"] }),
+      E.Payout.filter({}, { sort: "-created_date", limit: 20 }),
+      E.Ad.count({ sponsorship_booked: true }),
+      E.RejectedEvent.filter({}, { sort: "-created_date", limit: 20 }),
+    ]).then(([agg, payouts, booked, rejected]) => {
+      const sum = (k) => (agg.rows ?? []).reduce((t, r) => t + (r[k] ?? 0), 0);
+      setData({ tests: sum("count"), billed: sum("sum_amount"), earned: sum("sum_publisher_amount"), fee: sum("sum_platform_amount"), booked, payouts: rows(payouts), rejected: rows(rejected) });
+    });
   }, []);
-  useEffect(() => { load(); }, [load]);
-
-  async function onReset() {
-    setBusy(true);
-    try {
-      await reset();
-      toast.success("Sample data loaded.");
-      await load();
-    } catch (e) {
-      toast.error(e.message || "Reset failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   if (!data) return <p className="text-sm text-muted-foreground">Loading...</p>;
+  const stats = [
+    ["You earned", money(data.earned)],
+    ["Billed to brands", money(data.billed)],
+    ["ReaderRoom fee", money(data.fee)],
+    ["Tests sold", data.tests],
+    ["Sponsorships booked", data.booked],
+  ];
   return (
-    <div className="space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl font-bold">Earnings and savings</h1>
-          <p className="text-sm text-muted-foreground">Projected from approved deals, assuming the expected share of each bloc redeems its code.</p>
-        </div>
-        <ResetDemoButton onConfirm={onReset} disabled={busy} />
+    <div className="space-y-8">
+      <div>
+        <h1 className="font-heading text-3xl font-bold">Earnings</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Amounts owed for completed tests. No payment is collected in the app.</p>
       </div>
-      <dl className="grid grid-cols-2 gap-px border border-foreground bg-foreground md:grid-cols-5">
-        {STATS.map(([key, label]) => (
-          <div key={key} className="bg-card p-4">
-            <dt className="text-xs uppercase tracking-widest text-muted-foreground">{label}</dt>
-            <dd className="mt-1 font-mono text-3xl font-bold">{money(data.totals[key])}</dd>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {stats.map(([label, value], i) => (
+          <div key={label} className={`border border-foreground p-4 ${i === 0 ? "bg-primary text-primary-foreground" : "bg-card"}`}>
+            <p className="text-xs uppercase tracking-widest opacity-70">{label}</p>
+            <p className="mt-1 font-mono text-3xl font-bold tabular-nums">{value}</p>
           </div>
         ))}
-      </dl>
+      </div>
       <section>
-        <h2 className="font-heading text-xl font-bold">Bloc history</h2>
-        <ul className="mt-2">
-          {data.blocs.map((b) => {
-            const d = data.deals.find((x) => x.bloc_id === b.id);
-            return (
-              <li key={b.id} className="border-t border-border py-3 text-sm">
-                <p className="font-semibold">{b.title} <span className="ml-2 font-mono text-xs font-normal uppercase text-muted-foreground">{b.status}</span></p>
-                <p className="text-muted-foreground">
-                  {b.demand_count} readers
-                  {d && ` · ${d.brand} won at ${d.discount_percent}% off · code ${d.code} · ${d.projected_buyers} projected buyers · approved by ${d.approved_by}`}
-                </p>
+        <h2 className="font-heading text-xl font-bold">Tests</h2>
+        {data.payouts.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">No tests sold yet.</p>
+        ) : (
+          <ul className="mt-2">
+            {data.payouts.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border py-3 text-sm">
+                <span><span className="font-semibold">{p.brand_name}</span> · {p.ad_headline}</span>
+                <span className="font-mono">{money(p.amount)} test · you keep {money(p.publisher_amount)} · {p.status}</span>
               </li>
-            );
-          })}
-          {data.blocs.length === 0 && <li className="text-sm text-muted-foreground">No blocs yet.</li>}
-        </ul>
+            ))}
+          </ul>
+        )}
       </section>
-      <FirewallLog events={data.events} />
+      <RejectedLog events={data.rejected} title="Rules log" />
     </div>
   );
 }
