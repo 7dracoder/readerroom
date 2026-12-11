@@ -12,7 +12,8 @@ import LiveResults from "@/components/live/LiveResults";
 import useReveal from "@/components/live/useReveal";
 import useAdState from "@/hooks/useAdState";
 import useWall from "@/hooks/useWall";
-import { rewriteAd } from "@/lib/ad-fns";
+import { draftAdFromPage, rewriteAd, saveAd } from "@/lib/ad-fns";
+import GauntletBar from "@/components/live/GauntletBar";
 import { call } from "@/lib/call";
 import { rows } from "@/lib/rows";
 import { crowdTurn, finishRun, startRun } from "@/lib/run-fns";
@@ -37,7 +38,9 @@ function ModeBadge({ mode }) {
 
 function WallPage() {
   const { loading, ad, run, original, rewrite, rewriteRun, reload } = useAdState();
-  const fns = { start: useServerFn(startRun), turn: useServerFn(crowdTurn), finish: useServerFn(finishRun), rewrite: useServerFn(rewriteAd) };
+  const fns = { start: useServerFn(startRun), turn: useServerFn(crowdTurn), finish: useServerFn(finishRun), rewrite: useServerFn(rewriteAd), draft: useServerFn(draftAdFromPage), save: useServerFn(saveAd) };
+  const [step, setStep] = useState("");
+  const [claims, setClaims] = useState([]);
   const [busy, setBusy] = useState("");
   const [liveId, setLiveId] = useState(null);
   const [mode, setMode] = useState(null);
@@ -59,10 +62,10 @@ function WallPage() {
     ]).then(([s, p]) => setCrowd({ segments: rows(s), personas: rows(p) }));
   }, [ad?.publication_id]);
 
-  async function test(rewrite_id) {
+  async function test(rewrite_id, ad_id = ad?.id, keepBusy = false) {
     setBusy("run");
     setMode(null);
-    const res = await call(() => fns.start({ data: { ad_id: ad.id, rewrite_id } }));
+    const res = await call(() => fns.start({ data: { ad_id, rewrite_id } }));
     if (res) {
       const run_id = res.run.id;
       setLiveId(run_id);
@@ -76,8 +79,53 @@ function WallPage() {
     }
     await reload();
     setLiveId(null);
-    setBusy("");
+    if (!keepBusy) setBusy("");
+    return !!res;
   }
+
+  // End to end: draft (or take) the ad, check claims, crowd test, rewrite, jury re-test.
+  async function runGauntlet(input) {
+    setBusy("gauntlet");
+    setSystem([]);
+    try {
+      let ad_in = input;
+      if (!input.headline) {
+        setStep("Reading the product page...");
+        say("Reading the product page and drafting the brand's ad...");
+        const d = await call(() => fns.draft({ data: { product_url: input.product_url } }));
+        if (!d) return;
+        ad_in = { product_url: input.product_url, ...d };
+      }
+      setStep("Checking claims...");
+      say(`Claims checker is comparing the ad with ${new URL(input.product_url).hostname}...`);
+      const saved = await call(() =>
+        fns.save({ data: { brand_name: ad_in.brand_name || new URL(input.product_url).hostname.replace(/^www\./, ""), headline: ad_in.headline, body: ad_in.body, product_url: input.product_url, ...(ad_in.product_page_text ? { product_page_text: ad_in.product_page_text } : {}) } }),
+      );
+      if (!saved) return;
+      say(saved.flagged ? `Claims checker flagged ${saved.flagged} claim${saved.flagged > 1 ? "s" : ""} not on the product page` : "Every claim matches the product page");
+      await reload();
+      setStep("Crowd is reacting...");
+      if (!(await test(undefined, saved.ad_id, true))) return;
+      setStep("Creative Agent is rewriting...");
+      say("Creative Agent is reading the training half's complaints...");
+      const rw = await call(() => fns.rewrite({ data: { ad_id: saved.ad_id } }));
+      await reload();
+      if (!rw?.rewrite_id) return;
+      const r = await base44.entities.Rewrite.get(rw.rewrite_id).catch(() => null);
+      if (r) say(r.headline, { kind: "creative", sub: `${r.body} · trained on ${r.trained_on} complaints from the training half` });
+      setStep("Jury is scoring the rewrite...");
+      await test(rw.rewrite_id, saved.ad_id, true);
+    } finally {
+      setStep("");
+      setBusy("");
+      await reload();
+    }
+  }
+
+  useEffect(() => {
+    if (!ad?.id) return setClaims([]);
+    base44.entities.Claim.filter({ ad_id: ad.id, stage: "original" }, { limit: 20 }).then((c) => setClaims(rows(c)));
+  }, [ad?.id]);
 
   async function doRewrite() {
     setBusy("rewrite");
@@ -99,11 +147,13 @@ function WallPage() {
   }
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading...</p>;
+
   if (!ad)
     return (
-      <p className="border border-foreground bg-card p-6">
-        No ad to test yet. <Link to="/brand" className="underline">Upload an ad</Link> first.
-      </p>
+      <div className="-mx-4 space-y-5 rounded-2xl bg-zinc-950 p-5 text-white sm:-mx-6 lg:p-6">
+        <GauntletBar busy={!!busy} step={step} onRun={runGauntlet} />
+        <p className="text-sm text-white/50">Or <Link to="/brand" className="underline">upload an ad by hand</Link>.</p>
+      </div>
     );
 
   const live = busy === "run" || run?.status === "running";
@@ -114,6 +164,8 @@ function WallPage() {
   const status =
     busy === "rewrite"
       ? "Creative Agent is rewriting..."
+      : step
+        ? step
       : live
         ? `${isRewriteRun ? "The jury is scoring the rewrite" : "The crowd is reading the ad"} · ${revealed.length} reacted`
         : rewriteRun?.status === "complete"
@@ -124,6 +176,7 @@ function WallPage() {
 
   return (
     <div className="-mx-4 space-y-5 rounded-2xl bg-zinc-950 p-5 text-white sm:-mx-6 lg:p-6">
+      <GauntletBar busy={!!busy} step={step} onRun={runGauntlet} />
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -138,6 +191,15 @@ function WallPage() {
           </div>
           <h1 className="mt-2 font-heading text-3xl font-bold leading-tight lg:text-4xl">{shown.headline}</h1>
           <p className="mt-1 max-w-3xl text-white/70">{shown.body}</p>
+          {claims.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {claims.map((c) => (
+                <span key={c.id} title={c.evidence || "Not on the product page"} className={`rounded-full px-3 py-1 text-xs font-medium ${c.status === "supported" ? "bg-[#22c55e]/15 text-[#4ade80]" : "bg-[#f59e0b]/20 text-[#fbbf24]"}`}>
+                  {c.status === "supported" ? "✓" : "⚠"} {c.text}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {!original && (

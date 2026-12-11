@@ -132,3 +132,31 @@ Headline: at most 12 words. Body: at most 60 words.`,
     }
     return { rewrite_id: rewrite.id };
   });
+// One-box intake: from a product link alone, read the page and draft the brand's launch ad
+// (the kind a brand would send a newsletter), so the whole Gauntlet can run end to end.
+export const draftAdFromPage = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ product_url: z.string().trim().url().max(500).regex(/^https?:\/\//i) }))
+  .handler(async ({ data, context }) => {
+    const db = editorDb(context);
+    const pageText = await fetchPageText(data.product_url);
+    if (pageText.length < 200) return { error: "We couldn't read that product page. Use 'Write my own ad' and paste the page text." };
+    const out = await db.integrations.Core.InvokeLLM({
+      prompt: `You are the brand's in-house marketer writing a sponsor ad for a parenting newsletter, based on this product page.
+PRODUCT PAGE TEXT:
+"""${pageText.slice(0, 8000)}"""
+Write the kind of ad brands really send: confident, benefit-led, a little hype. Use the product's real name. Headline: at most 12 words. Body: 2 or 3 sentences, at most 60 words, mixing real specs from the page with the usual marketing promises brands make.
+Also return the brand name.`,
+      response_json_schema: {
+        type: "object",
+        properties: { brand_name: { type: "string" }, headline: { type: "string" }, body: { type: "string" } },
+        required: ["brand_name", "headline", "body"],
+      },
+    });
+    return {
+      brand_name: String(out.brand_name ?? "").trim().slice(0, 80) || new URL(data.product_url).hostname.replace(/^www\./, ""),
+      headline: String(out.headline ?? "").trim().slice(0, 200),
+      body: String(out.body ?? "").trim().slice(0, 1500),
+      product_page_text: pageText,
+    };
+  });

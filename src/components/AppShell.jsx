@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 
 const NAV = [
+  { to: "/wall", label: "Run the Gauntlet" },
   { to: "/", label: "Crowd" },
   { to: "/brand", label: "Ad" },
-  { to: "/wall", label: "Wall" },
   { to: "/scoreboard", label: "Scoreboard" },
   { to: "/proof", label: "Proof" },
   { to: "/dashboard", label: "Earnings" },
