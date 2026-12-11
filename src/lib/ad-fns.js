@@ -106,6 +106,7 @@ READER COMPLAINTS (the only reader feedback you get):
 ${complaints.map((c) => `- [${c.theme}] "${c.quote}"`).join("\n")}
 PRODUCT PAGE TEXT (the only facts you may use):
 """${ad.product_page_text}"""
+How to win these readers: lead with the most common complaint and answer it head-on in plain words; say exactly who the product is for and the one situation it solves; drop hype words ("premium", "ultimate", "#1", "revolutionary"); prefer one concrete number from the page over adjectives; if readers asked about price, durability, parts or warranty and the page has it, say it plainly, and if the page doesn't have it, point them to the product page instead of promising. Write like a trusted newsletter editor, not a brand.
 Rules: every factual claim in your ad must be stated on the product page. Never invent a feature, number, guarantee or price to win readers over. ${flagged.length ? `These claims from the original are not on the product page and must be removed: ${flagged.join("; ")}.` : ""} ${feedback}
 Headline: at most 12 words. Body: at most 60 words.`,
         response_json_schema: { type: "object", properties: { headline: { type: "string" }, body: { type: "string" } }, required: ["headline", "body"] },
