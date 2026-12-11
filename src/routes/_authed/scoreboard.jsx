@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import ClaimList from "@/components/ad/ClaimList";
 import ScorePanel from "@/components/score/ScorePanel";
+import VersionTrendChart from "@/components/score/VersionTrendChart";
 import useAdState from "@/hooks/useAdState";
 import { call } from "@/lib/call";
 import { rows } from "@/lib/rows";
@@ -19,10 +20,11 @@ function ScoreboardPage() {
   const { loading, ad, original, rewrite, rewriteRun, reload } = useAdState();
   const approve = useServerFn(approveReport);
   const book = useServerFn(bookSponsorship);
-  const [extra, setExtra] = useState({ claims: [], themes: [] });
+  const [extra, setExtra] = useState({ claims: [], themes: [], runs: [] });
   const [busy, setBusy] = useState(false);
   const rewriteId = rewrite?.id;
   const originalId = original?.id;
+  const adId = ad?.id;
 
   useEffect(() => {
     if (!rewriteId || !originalId) return;
@@ -30,8 +32,14 @@ function ScoreboardPage() {
     Promise.all([
       E.Claim.filter({ rewrite_id: rewriteId }, { limit: 20 }),
       E.Theme.filter({ run_id: originalId }, { sort: "-count", limit: 10 }),
-    ]).then(([c, t]) => setExtra({ claims: rows(c), themes: rows(t) }));
+    ]).then(([c, t]) => setExtra((x) => ({ ...x, claims: rows(c), themes: rows(t) })));
   }, [rewriteId, originalId]);
+
+  useEffect(() => {
+    if (!adId) return;
+    base44.entities.Run.filter({ ad_id: adId, status: { $ne: "failed" } }, { sort: "created_date", limit: 30 })
+      .then((r) => setExtra((x) => ({ ...x, runs: rows(r) })));
+  }, [adId]);
 
   async function act(fn, ok) {
     setBusy(true);
@@ -54,6 +62,7 @@ function ScoreboardPage() {
         <ScorePanel label="Before" headline={original.headline} body={original.body} buy={original.holdout_buy} total={original.holdout_total} />
         <ScorePanel label="After" headline={rewriteRun.headline} body={rewriteRun.body} buy={rewriteRun.holdout_buy} total={rewriteRun.holdout_total} highlight />
       </div>
+      <VersionTrendChart runs={extra.runs} />
       <p className="text-sm text-muted-foreground">
         Whole crowd on the original: {original.buy_count} of {original.total} would buy. The rewriter learned from {rewrite.trained_on} complaints, all from the training half.
         {extra.themes.length > 0 && ` Top complaints: ${extra.themes.map((t) => `${t.name} (${t.count})`).join(", ")}.`}
