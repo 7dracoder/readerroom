@@ -5,7 +5,9 @@ import { useAuth } from "@/lib/AuthContext";
 const NAV = [
   { to: "/", label: "Run the Gauntlet" },
   { to: "/crowd", label: "Your crowd" },
+  { to: "/brand", label: "Ad" },
   { to: "/scoreboard", label: "Scoreboard" },
+  { to: "/proof", label: "Proof" },
   { to: "/dashboard", label: "Earnings" },
 ];
 
