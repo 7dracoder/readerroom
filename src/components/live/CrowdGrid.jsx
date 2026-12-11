@@ -25,18 +25,18 @@ function PersonaCard({ p, reaction, live, benched }) {
           <p className="font-mono text-[11px] opacity-80">comment#{reaction.comment_ref}</p>
         </motion.div>
       ) : (
-        <div className={`flex h-full flex-col rounded-xl border border-white/10 bg-white/5 p-3 ${live && !benched ? "animate-pulse" : ""}`}>
+        <div className={`flex h-full flex-col rounded-xl border border-neutral-200 bg-neutral-50 p-3 ${live && !benched ? "animate-pulse" : ""}`}>
           <div className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 font-bold">{initials(p.name)}</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 font-bold">{initials(p.name)}</span>
             <div className="min-w-0">
               <p className="truncate font-bold">{p.name}</p>
-              <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${p.half === "holdout" ? "bg-purple-500/30 text-purple-200" : "bg-sky-500/30 text-sky-200"}`}>
+              <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${p.half === "holdout" ? "bg-purple-100 text-purple-700" : "bg-sky-100 text-sky-700"}`}>
                 {p.half === "holdout" ? "JURY" : "TRAIN"}
               </span>
             </div>
           </div>
-          <p className="mt-2 line-clamp-3 text-sm text-white/60">{p.situation}</p>
-          <p className="mt-auto text-xs text-white/40">{benched ? "trained the rewrite, not voting" : live ? "reading..." : "waiting"}</p>
+          <p className="mt-2 line-clamp-3 text-sm text-neutral-500">{p.situation}</p>
+          <p className="mt-auto text-xs text-neutral-400">{benched ? "trained the rewrite, not voting" : live ? "reading..." : "waiting"}</p>
         </div>
       )}
     </div>
@@ -47,18 +47,18 @@ function PersonaCard({ p, reaction, live, benched }) {
 export default function CrowdGrid({ segments, personas, reactions, live, rewriteRun }) {
   const byPersona = Object.fromEntries(reactions.map((r) => [r.persona_id, r]));
   return (
-    <section className="rounded-xl border border-white/10 bg-black/40 p-4">
+    <section className="rounded-xl border border-neutral-200 bg-white p-4">
       <header className="mb-3 flex items-center justify-between">
-        <h2 className="font-heading text-lg font-bold">The crowd</h2>
-        <span className="text-xs text-white/50">{personas.length} readers, each built from real reader comments</span>
+        <h2 className="text-lg font-bold">The crowd</h2>
+        <span className="text-xs text-neutral-500">{personas.length} readers, each built from real reader comments</span>
       </header>
       {personas.length === 0 ? (
-        <p className="py-16 text-center text-sm text-white/40">No crowd yet. Build the reader crowd first.</p>
+        <p className="py-16 text-center text-sm text-neutral-400">No crowd yet. Build the reader crowd first.</p>
       ) : (
         <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(1, segments.length)}, minmax(0, 1fr))` }}>
           {segments.map((s) => (
             <div key={s.id} className="space-y-3">
-              <p className="truncate text-center text-xs font-bold uppercase tracking-widest text-white/60">{s.name}</p>
+              <p className="truncate text-center text-xs font-bold uppercase tracking-widest text-neutral-500">{s.name}</p>
               {personas
                 .filter((p) => p.segment_id === s.id)
                 .map((p) => (

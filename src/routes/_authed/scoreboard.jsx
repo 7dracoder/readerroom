@@ -50,7 +50,7 @@ function ScoreboardPage() {
 
   if (loading) return <p className="text-sm text-muted-foreground">Loading...</p>;
   if (original?.status !== "complete" || rewriteRun?.status !== "complete")
-    return <p className="border border-foreground bg-card p-6">No scoreboard yet. Test an ad and score its rewrite on <Link to="/wall" className="underline">the wall</Link> first.</p>;
+    return <p className="border border-foreground bg-card p-6">No scoreboard yet. Test an ad and score its rewrite on <Link to="/" className="underline">the Gauntlet</Link> first.</p>;
 
   return (
     <div className="space-y-6">

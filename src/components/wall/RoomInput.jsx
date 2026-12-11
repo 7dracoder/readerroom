@@ -32,14 +32,14 @@ export default function RoomInput({ runId }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Try to sway the crowd..."
-          className="flex-1 resize-none rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none"
+          className="flex-1 resize-none rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none"
         />
-        <button type="submit" disabled={busy || !text.trim()} className="flex items-center justify-center rounded-lg bg-white px-3 text-zinc-900 disabled:opacity-40" aria-label="Post to the room">
+        <button type="submit" disabled={busy || !text.trim()} className="flex items-center justify-center rounded-lg bg-neutral-900 px-3 text-white disabled:opacity-40" aria-label="Post to the room">
           <Send className="h-4 w-4" />
         </button>
       </div>
-      <p className="truncate font-mono text-[10px] text-white/30" title={FORMAT_EXAMPLE}>
-        {result ? `${result.accepted} accepted, ${result.rejected} thrown out by the firewall` : FORMAT_EXAMPLE}
+      <p className="truncate font-mono text-[10px] text-neutral-400" title={FORMAT_EXAMPLE}>
+        {result ? `${result.accepted} accepted, ${result.rejected} blocked by the Guardian` : FORMAT_EXAMPLE}
       </p>
     </form>
   );

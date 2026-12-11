@@ -13,8 +13,8 @@ function ReactionBubble({ r, color }) {
   return (
     <div className="flex gap-3">
       <Avatar className={color}>{initials(r.segment_name)}</Avatar>
-      <div className="min-w-0 flex-1 rounded-lg rounded-tl-none bg-white/5 p-3">
-        <p className="text-xs text-white/50">Crowd agent · {r.segment_name}</p>
+      <div className="min-w-0 flex-1 rounded-lg rounded-tl-none bg-neutral-50 p-3">
+        <p className="text-xs text-neutral-500">Crowd agent · {r.segment_name}</p>
         <p className="mt-1 flex flex-wrap items-center gap-2">
           <span className="font-bold">{r.persona_name}</span>
           <span className={`flex items-center gap-1 rounded px-2 py-0.5 font-mono text-xs font-bold text-white ${v.bg}`}>
@@ -23,10 +23,10 @@ function ReactionBubble({ r, color }) {
           </span>
         </p>
         <p className="mt-1 text-[15px] italic leading-snug">"{r.quote}"</p>
-        <button type="button" onClick={() => setOpen(!open)} className="mt-1 font-mono text-xs text-sky-300 hover:underline">
+        <button type="button" onClick={() => setOpen(!open)} className="mt-1 font-mono text-xs text-sky-700 hover:underline">
           cites comment#{r.comment_ref}
         </button>
-        {open && <p className="mt-1 border-l-2 border-sky-300/50 pl-2 text-xs text-white/70">Real reader: "{r.comment_text}"</p>}
+        {open && <p className="mt-1 border-l-2 border-sky-300 pl-2 text-xs text-neutral-600">Real reader: "{r.comment_text}"</p>}
       </div>
     </div>
   );
@@ -38,10 +38,10 @@ function RejectBubble({ e }) {
       <Avatar className="bg-red-600">
         <ShieldAlert className="h-4 w-4" />
       </Avatar>
-      <div className="min-w-0 flex-1 rounded-lg rounded-tl-none border border-red-500/60 bg-red-950/60 p-3">
-        <p className="text-xs text-red-300">Firewall · {RULE_LABEL[e.rule] ?? e.rule}</p>
+      <div className="min-w-0 flex-1 rounded-lg rounded-tl-none border border-red-200 bg-red-50 p-3">
+        <p className="text-xs text-red-600">Guardian · {RULE_LABEL[e.rule] ?? e.rule}</p>
         <p className="mt-1 text-sm">{e.detail}</p>
-        {e.raw && <p className="mt-1 break-words font-mono text-xs text-white/40 line-through">{e.raw}</p>}
+        {e.raw && <p className="mt-1 break-words font-mono text-xs text-neutral-400 line-through">{e.raw}</p>}
       </div>
     </div>
   );
@@ -55,14 +55,14 @@ function SystemLine({ e }) {
           <Sparkles className="h-4 w-4" />
         </Avatar>
         <div className="min-w-0 flex-1 rounded-lg rounded-tl-none border border-[#a855f7]/60 bg-[#a855f7]/10 p-3">
-          <p className="text-xs text-purple-300">Creative Agent</p>
+          <p className="text-xs text-purple-700">Creative Agent</p>
           <p className="mt-1 font-bold">{e.text}</p>
-          {e.sub && <p className="mt-1 text-xs text-white/60">{e.sub}</p>}
+          {e.sub && <p className="mt-1 text-xs text-neutral-500">{e.sub}</p>}
         </div>
       </div>
     );
   return (
-    <p className="flex items-center justify-center gap-2 py-1 text-center font-mono text-xs text-white/50">
+    <p className="flex items-center justify-center gap-2 py-1 text-center font-mono text-xs text-neutral-500">
       <Terminal className="h-3 w-3" />
       {e.text}
     </p>
@@ -73,10 +73,10 @@ function Typing({ label, color }) {
   return (
     <div className="flex items-center gap-3 opacity-80">
       <Avatar className={color}>{initials(label)}</Avatar>
-      <div className="flex items-center gap-1 rounded-lg bg-white/5 px-3 py-2">
-        <span className="text-xs text-white/50">{label}</span>
+      <div className="flex items-center gap-1 rounded-lg bg-neutral-50 px-3 py-2">
+        <span className="text-xs text-neutral-500">{label}</span>
         {[0, 1, 2].map((i) => (
-          <span key={i} className="ml-1 h-1.5 w-1.5 animate-bounce rounded-full bg-white/70" style={{ animationDelay: `${i * 150}ms` }} />
+          <span key={i} className="ml-1 h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400" style={{ animationDelay: `${i * 150}ms` }} />
         ))}
       </div>
     </div>
@@ -99,13 +99,13 @@ export default function AgentFeed({ reactions, rejected, system, segments, live,
   }, [items.length, waiting.length]);
 
   return (
-    <section className="flex h-[640px] flex-col rounded-xl border border-white/10 bg-black/40">
-      <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-        <h2 className="font-heading text-lg font-bold">Agent Room</h2>
-        <span className="text-xs text-white/50">{segments.length} crowd agents · firewall on</span>
+    <section className="flex h-[640px] flex-col rounded-xl border border-neutral-200 bg-white">
+      <header className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
+        <h2 className="text-lg font-bold">Agent Room</h2>
+        <span className="text-xs text-neutral-500">{segments.length} crowd agents · guardian on</span>
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        {items.length === 0 && !waiting.length && <p className="pt-10 text-center text-sm text-white/40">The room is quiet. Start a test and the agents will talk here.</p>}
+        {items.length === 0 && !waiting.length && <p className="pt-10 text-center text-sm text-neutral-400">The room is quiet. Start a test and the agents will talk here.</p>}
         {items.map((it) =>
           it.type === "reaction" ? (
             <ReactionBubble key={it.id} r={it} color={segColor(it.segment_name)} />
@@ -120,7 +120,7 @@ export default function AgentFeed({ reactions, rejected, system, segments, live,
         ))}
         <div ref={end} />
       </div>
-      {children && <div className="border-t border-white/10 p-3">{children}</div>}
+      {children && <div className="border-t border-neutral-200 p-3">{children}</div>}
     </section>
   );
 }

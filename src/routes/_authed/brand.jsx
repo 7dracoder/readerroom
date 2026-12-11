@@ -50,7 +50,7 @@ function BrandPage() {
               </p>
               <ClaimList claims={claims} />
             </div>
-            <Button asChild className="w-full"><Link to="/wall">Go to the reaction wall</Link></Button>
+            <Button asChild className="w-full"><Link to="/">Go to the Gauntlet</Link></Button>
           </>
         )}
       </div>
