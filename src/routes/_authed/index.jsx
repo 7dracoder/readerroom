@@ -175,7 +175,7 @@ function WallPage() {
     );
 
   const live = busy === "run" || run?.status === "running";
-  const canRewrite = original?.status === "complete" && rewrite?.status !== "accepted";
+  const canRewrite = original?.status === "complete";
   const canScore = rewrite?.status === "accepted" && !rewriteRun;
   const shown = run ?? ad;
   const isRewriteRun = run?.kind === "rewrite";
@@ -228,7 +228,7 @@ function WallPage() {
           {canRewrite && (
             <Button size="lg" disabled={!!busy} onClick={doRewrite}>
               {busy === "rewrite" && <Loader2 className="h-4 w-4 animate-spin" />}
-              {busy === "rewrite" ? "Rewriting..." : "Let the Creative Agent fix it"}
+              {busy === "rewrite" ? "Rewriting..." : rewrite ? "Rewrite again" : "Let the Creative Agent fix it"}
             </Button>
           )}
           {canScore && (
