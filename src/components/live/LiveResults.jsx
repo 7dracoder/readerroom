@@ -80,7 +80,7 @@ export default function LiveResults({ reactions, rejectedCount, onFirewallClick 
         className={`flex w-full items-center justify-between rounded-xl border p-4 text-left transition ${pulse ? "border-red-500 bg-red-50" : "border-neutral-200 bg-white"}`}
       >
         <span className="flex items-center gap-2 font-bold">
-          <ShieldAlert className="h-5 w-5 text-red-400" /> Firewall
+          <ShieldAlert className="h-5 w-5 text-red-500" /> Guardian
         </span>
         <span className="font-mono text-2xl font-black">{rejectedCount} blocked</span>
       </button>
