@@ -1,0 +1,93 @@
+{
+  "name": "Bloc",
+  "type": "object",
+  "properties": {
+    "publication_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pooling",
+        "negotiating",
+        "closed",
+        "individual"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "green",
+        "gray"
+      ],
+      "default": "pooling"
+    },
+    "demand_count": {
+      "type": "number",
+      "default": 0
+    },
+    "demand_threshold": {
+      "type": "number",
+      "default": 200
+    },
+    "window_days": {
+      "type": "number",
+      "default": 30
+    },
+    "deal_code": {
+      "type": "string"
+    },
+    "deal_product": {
+      "type": "string"
+    },
+    "deal_brand": {
+      "type": "string"
+    },
+    "deal_list_price": {
+      "type": "number"
+    },
+    "deal_price": {
+      "type": "number"
+    },
+    "deal_perks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "deal_warranty_months": {
+      "type": "number"
+    },
+    "disclosure": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "publication_id",
+    "title",
+    "category"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

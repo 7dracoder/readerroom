@@ -1,27 +1,56 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import ReaderPage from "@/components/reader/ReaderPage";
+import { getPublicBloc, submitRequest } from "@/lib/server-fns";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Base44 App" }] }),
-  component: HomePage,
+  head: () => ({
+    meta: [
+      { title: "ReaderBloc" },
+      { name: "description", content: "Readers pool what they want to buy, and their newsletter negotiates with brands on their behalf." },
+    ],
+  }),
+  loader: () => getPublicBloc(),
+  component: Home,
 });
 
-function HomePage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-6">
-      <div className="flex max-w-sm flex-col items-center text-center">
-        <div aria-hidden="true" className="mb-8 w-40 space-y-2.5 rounded-xl border bg-card p-4 shadow-sm">
-          <div className="h-2 w-12 rounded-full bg-foreground/80" />
-          <div className="h-2 w-full rounded-full bg-muted" />
-          <div className="h-2 w-3/4 rounded-full bg-muted" />
-          <div className="grid grid-cols-3 gap-2 pt-1.5">
-            <div className="h-8 rounded-md bg-muted" />
-            <div className="h-8 rounded-md bg-muted" />
-            <div className="h-8 rounded-md bg-muted" />
-          </div>
-        </div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Your app will appear here</h1>
-        <p className="mt-2 text-balance text-sm text-muted-foreground">Describe what you want to build, and this page becomes it.</p>
-      </div>
-    </main>
-  );
+function Home() {
+  const data = Route.useLoaderData();
+  const submit = useServerFn(submitRequest);
+  const [bloc, setBloc] = useState(data.bloc);
+
+  useEffect(() => setBloc(data.bloc), [data.bloc]);
+  useEffect(() => {
+    let unsubscribe;
+    let gone = false;
+    import("@/api/base44Client").then(({ base44 }) => {
+      if (gone) return;
+      unsubscribe = base44.entities.Bloc.subscribe((ev) => {
+        if (ev.type !== "delete") setBloc((b) => (b && ev.id === b.id ? { ...b, ...ev.data } : b));
+      });
+    });
+    return () => {
+      gone = true;
+      unsubscribe?.();
+    };
+  }, []);
+
+  if (!bloc) {
+    return (
+      <main className="mx-auto max-w-xl px-5 py-24 text-center">
+        <h1 className="font-heading text-4xl font-bold">ReaderBloc</h1>
+        <p className="mt-3 text-muted-foreground">No buying bloc is open yet.</p>
+        <Link to="/room" className="mt-6 inline-block underline underline-offset-4">Editors: set up the first bloc</Link>
+      </main>
+    );
+  }
+
+  async function onSubmit(values) {
+    const res = await submit({ data: values });
+    if (res.demand_count) setBloc((b) => ({ ...b, demand_count: res.demand_count }));
+    return res;
+  }
+
+  return <ReaderPage bloc={bloc} publication={data.publication} reviews={data.reviews} untested={data.untested} onSubmit={onSubmit} />;
 }

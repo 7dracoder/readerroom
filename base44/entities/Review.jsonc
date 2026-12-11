@@ -1,0 +1,64 @@
+{
+  "name": "Review",
+  "type": "object",
+  "properties": {
+    "publication_id": {
+      "type": "string"
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "rating": {
+      "type": "number",
+      "description": "Out of 5"
+    },
+    "verdict_quote": {
+      "type": "string"
+    },
+    "article_title": {
+      "type": "string"
+    },
+    "article_url": {
+      "type": "string"
+    },
+    "product_url": {
+      "type": "string"
+    },
+    "list_price": {
+      "type": "number"
+    },
+    "in_stock": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "publication_id",
+    "product_name",
+    "rating"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

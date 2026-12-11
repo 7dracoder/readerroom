@@ -1,0 +1,68 @@
+{
+  "name": "FirewallEvent",
+  "type": "object",
+  "properties": {
+    "bloc_id": {
+      "type": "string"
+    },
+    "bid_id": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "string",
+      "enum": [
+        "low_rating",
+        "unreviewed",
+        "commission_cap",
+        "stale_quote"
+      ],
+      "enumColors": [
+        "red",
+        "purple",
+        "pink",
+        "yellow"
+      ]
+    },
+    "review_rating": {
+      "type": "number"
+    },
+    "review_quote": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "bloc_id",
+    "rule"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Publication",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "niche": {
+      "type": "string"
+    },
+    "subscriber_count": {
+      "type": "number"
+    },
+    "rating_threshold": {
+      "type": "number",
+      "default": 3.5,
+      "description": "Minimum review rating a product needs to win a bloc"
+    },
+    "commission_cap_percent": {
+      "type": "number",
+      "default": 10
+    },
+    "expected_redemption_rate": {
+      "type": "number",
+      "default": 0.35,
+      "description": "Share of the bloc expected to redeem the code, used for projections"
+    },
+    "platform_fee_percent": {
+      "type": "number",
+      "default": 20
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

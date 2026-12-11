@@ -1,0 +1,112 @@
+{
+  "name": "Bid",
+  "type": "object",
+  "properties": {
+    "bloc_id": {
+      "type": "string"
+    },
+    "brand_key": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink"
+      ]
+    },
+    "brand": {
+      "type": "string"
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "round": {
+      "type": "number"
+    },
+    "list_price": {
+      "type": "number"
+    },
+    "discount_percent": {
+      "type": "number"
+    },
+    "perks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warranty_months": {
+      "type": "number"
+    },
+    "commission_percent": {
+      "type": "number"
+    },
+    "placement_fee": {
+      "type": "number"
+    },
+    "message": {
+      "type": "string"
+    },
+    "reader_value": {
+      "type": "number",
+      "description": "Value to one reader in dollars. Commission never counts."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "valid",
+        "rejected",
+        "requote_required",
+        "superseded",
+        "won"
+      ],
+      "enumColors": [
+        "blue",
+        "red",
+        "yellow",
+        "gray",
+        "green"
+      ]
+    },
+    "rejection_rule": {
+      "type": "string"
+    },
+    "rejection_reason": {
+      "type": "string"
+    },
+    "review_quote": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "bloc_id",
+    "brand_key",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
