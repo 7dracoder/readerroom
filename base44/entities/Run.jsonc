@@ -1,0 +1,91 @@
+{
+  "name": "Run",
+  "type": "object",
+  "properties": {
+    "publication_id": {
+      "type": "string"
+    },
+    "ad_id": {
+      "type": "string"
+    },
+    "rewrite_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "original",
+        "rewrite"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "running",
+        "complete",
+        "failed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ]
+    },
+    "headline": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "buy_count": {
+      "type": "number"
+    },
+    "scroll_count": {
+      "type": "number"
+    },
+    "roast_count": {
+      "type": "number"
+    },
+    "total": {
+      "type": "number"
+    },
+    "holdout_buy": {
+      "type": "number"
+    },
+    "holdout_total": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "publication_id",
+    "ad_id",
+    "kind",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

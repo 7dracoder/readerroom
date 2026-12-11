@@ -1,0 +1,63 @@
+{
+  "name": "Ad",
+  "type": "object",
+  "properties": {
+    "publication_id": {
+      "type": "string"
+    },
+    "brand_name": {
+      "type": "string"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "image_uri": {
+      "type": "string"
+    },
+    "product_url": {
+      "type": "string"
+    },
+    "product_page_text": {
+      "type": "string",
+      "description": "Text of the product page the claims are checked against"
+    },
+    "report_approved_by": {
+      "type": "string"
+    },
+    "sponsorship_booked": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "publication_id",
+    "brand_name",
+    "headline",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

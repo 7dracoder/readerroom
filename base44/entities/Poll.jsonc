@@ -1,0 +1,73 @@
+{
+  "name": "Poll",
+  "type": "object",
+  "properties": {
+    "publication_id": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "option_a": {
+      "type": "string"
+    },
+    "option_b": {
+      "type": "string"
+    },
+    "crowd_percent_a": {
+      "type": "number",
+      "description": "Share of the AI crowd that picked option A"
+    },
+    "crowd_size": {
+      "type": "number"
+    },
+    "votes_a": {
+      "type": "number",
+      "default": 0
+    },
+    "votes_b": {
+      "type": "number",
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "open"
+    }
+  },
+  "required": [
+    "publication_id",
+    "question",
+    "option_a",
+    "option_b"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -11,30 +11,30 @@
     "subscriber_count": {
       "type": "number"
     },
-    "rating_threshold": {
+    "test_price": {
       "type": "number",
-      "default": 3.5,
-      "description": "Minimum review rating a product needs to win a bloc"
+      "default": 500,
+      "description": "What a brand pays for one ad test, in dollars"
     },
-    "commission_cap_percent": {
+    "publisher_share_percent": {
       "type": "number",
-      "default": 10
+      "default": 70
     },
-    "expected_redemption_rate": {
+    "min_comments": {
       "type": "number",
-      "default": 0.35,
-      "description": "Share of the bloc expected to redeem the code, used for projections"
-    },
-    "platform_fee_percent": {
-      "type": "number",
-      "default": 20
+      "default": 50,
+      "description": "Comments needed before tests can be sold"
     }
   },
   "required": [
     "name"
   ],
   "rls": {
-    "read": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "create": {
       "user_condition": {
         "role": "admin"

@@ -1,37 +1,48 @@
 {
-  "name": "ReaderRequest",
+  "name": "Persona",
   "type": "object",
   "properties": {
-    "bloc_id": {
+    "publication_id": {
       "type": "string"
     },
-    "need": {
+    "segment_id": {
       "type": "string"
     },
-    "max_budget": {
-      "type": "number"
-    },
-    "product_mention": {
+    "segment_name": {
       "type": "string"
     },
-    "source": {
+    "name": {
+      "type": "string"
+    },
+    "situation": {
+      "type": "string"
+    },
+    "comment_refs": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "The real comments this AI reader is built from"
+    },
+    "half": {
       "type": "string",
       "enum": [
-        "reader",
-        "reader_agent",
-        "sample"
+        "train",
+        "holdout"
       ],
       "enumColors": [
-        "green",
         "blue",
-        "gray"
+        "purple"
       ],
-      "default": "reader"
+      "description": "train: the rewriter may learn from it. holdout: it only scores rewrites."
     }
   },
   "required": [
-    "bloc_id",
-    "need"
+    "publication_id",
+    "segment_id",
+    "name",
+    "comment_refs",
+    "half"
   ],
   "rls": {
     "read": {

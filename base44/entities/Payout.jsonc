@@ -1,50 +1,56 @@
 {
-  "name": "Review",
+  "name": "Payout",
   "type": "object",
   "properties": {
     "publication_id": {
       "type": "string"
     },
-    "product_name": {
+    "run_id": {
       "type": "string"
     },
-    "brand": {
+    "ad_id": {
       "type": "string"
     },
-    "category": {
+    "brand_name": {
       "type": "string"
     },
-    "rating": {
+    "ad_headline": {
+      "type": "string"
+    },
+    "amount": {
       "type": "number",
-      "description": "Out of 5"
+      "description": "What the brand owes for the test"
     },
-    "verdict_quote": {
-      "type": "string"
-    },
-    "article_title": {
-      "type": "string"
-    },
-    "article_url": {
-      "type": "string"
-    },
-    "product_url": {
-      "type": "string"
-    },
-    "list_price": {
+    "publisher_amount": {
       "type": "number"
     },
-    "in_stock": {
-      "type": "boolean",
-      "default": true
+    "platform_amount": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "owed",
+        "paid"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "owed"
     }
   },
   "required": [
     "publication_id",
-    "product_name",
-    "rating"
+    "run_id",
+    "amount"
   ],
   "rls": {
-    "read": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "create": {
       "user_condition": {
         "role": "admin"

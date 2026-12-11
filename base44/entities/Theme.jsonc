@@ -1,0 +1,42 @@
+{
+  "name": "Theme",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "count": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "run_id",
+    "name",
+    "count"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

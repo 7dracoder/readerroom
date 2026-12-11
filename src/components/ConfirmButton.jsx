@@ -4,22 +4,20 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-export default function ResetDemoButton({ onConfirm, disabled }) {
+export default function ConfirmButton({ label, title, description, action, onConfirm, disabled }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" disabled={disabled}>Reset to sample data</Button>
+        <Button variant="outline" disabled={disabled}>{label}</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Reset everything?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This deletes every publication, review, reader request, bid, deal and firewall record, then loads the sample bloc again.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>Delete and reset</AlertDialogAction>
+          <AlertDialogAction onClick={onConfirm}>{action}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

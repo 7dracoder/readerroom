@@ -1,0 +1,68 @@
+{
+  "name": "RejectedEvent",
+  "type": "object",
+  "properties": {
+    "publication_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "string",
+      "enum": [
+        "no_evidence",
+        "bad_format",
+        "unknown_persona",
+        "not_on_jury",
+        "duplicate",
+        "crowd_edited",
+        "unsupported_claim",
+        "not_enough_data"
+      ],
+      "enumColors": [
+        "red",
+        "gray",
+        "purple",
+        "purple",
+        "gray",
+        "pink",
+        "yellow",
+        "blue"
+      ]
+    },
+    "detail": {
+      "type": "string"
+    },
+    "raw": {
+      "type": "string",
+      "description": "The message or request that was thrown out"
+    }
+  },
+  "required": [
+    "publication_id",
+    "rule"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

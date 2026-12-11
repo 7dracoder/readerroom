@@ -1,0 +1,82 @@
+{
+  "name": "Reaction",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "persona_id": {
+      "type": "string"
+    },
+    "persona_name": {
+      "type": "string"
+    },
+    "segment_name": {
+      "type": "string"
+    },
+    "half": {
+      "type": "string",
+      "enum": [
+        "train",
+        "holdout"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "BUY",
+        "SCROLL",
+        "ROAST"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "red"
+      ]
+    },
+    "quote": {
+      "type": "string"
+    },
+    "comment_ref": {
+      "type": "number"
+    },
+    "comment_text": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "persona_id",
+    "verdict",
+    "comment_ref"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

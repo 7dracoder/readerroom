@@ -1,47 +1,38 @@
 {
-  "name": "FirewallEvent",
+  "name": "Comment",
   "type": "object",
   "properties": {
-    "bloc_id": {
+    "publication_id": {
       "type": "string"
     },
-    "bid_id": {
+    "ref": {
+      "type": "number",
+      "description": "The number agents cite, as in comment#4821"
+    },
+    "text": {
       "type": "string"
     },
-    "brand": {
-      "type": "string"
-    },
-    "product_name": {
-      "type": "string"
-    },
-    "rule": {
+    "source": {
       "type": "string",
       "enum": [
-        "low_rating",
-        "unreviewed",
-        "commission_cap",
-        "stale_quote"
+        "comment",
+        "reply_email",
+        "poll_answer",
+        "sample"
       ],
       "enumColors": [
-        "red",
+        "blue",
         "purple",
         "pink",
-        "yellow"
-      ]
-    },
-    "review_rating": {
-      "type": "number"
-    },
-    "review_quote": {
-      "type": "string"
-    },
-    "detail": {
-      "type": "string"
+        "gray"
+      ],
+      "default": "comment"
     }
   },
   "required": [
-    "bloc_id",
-    "rule"
+    "publication_id",
+    "ref",
+    "text"
   ],
   "rls": {
     "read": {

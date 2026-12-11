@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { AuthGateError, requireSignedIn } from "@/components/auth/AuthGate";
-import EditorShell from "@/components/editor/EditorShell";
+import AppShell from "@/components/AppShell";
 
 export const Route = createFileRoute("/_authed")({
   ssr: false,
@@ -12,8 +12,8 @@ export const Route = createFileRoute("/_authed")({
 function Authed() {
   const { user } = Route.useRouteContext();
   return (
-    <EditorShell user={user}>
+    <AppShell user={user}>
       <Outlet />
-    </EditorShell>
+    </AppShell>
   );
 }

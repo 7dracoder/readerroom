@@ -1,0 +1,69 @@
+{
+  "name": "Claim",
+  "type": "object",
+  "properties": {
+    "ad_id": {
+      "type": "string"
+    },
+    "rewrite_id": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "original",
+        "rewrite"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "text": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "unsupported"
+      ],
+      "enumColors": [
+        "green",
+        "yellow"
+      ]
+    },
+    "evidence": {
+      "type": "string",
+      "description": "Quote from the product page that backs the claim"
+    }
+  },
+  "required": [
+    "ad_id",
+    "stage",
+    "text",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

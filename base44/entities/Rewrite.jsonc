@@ -1,0 +1,67 @@
+{
+  "name": "Rewrite",
+  "type": "object",
+  "properties": {
+    "ad_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string",
+      "description": "The run whose training-half complaints it learned from"
+    },
+    "headline": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "trained_on": {
+      "type": "number",
+      "description": "How many training-half complaints the Creative Agent saw"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "blocked"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ]
+    },
+    "blocked_claims": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "ad_id",
+    "run_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
