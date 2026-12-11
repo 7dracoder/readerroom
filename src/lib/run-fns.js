@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { editorDb, liveRun, logReject, rows } from "@/lib/db.server";
 import { FORMAT_EXAMPLE, THEMES, parseLine } from "@/lib/room-protocol";
+import { askOasisCrowd, mirrorToOasis } from "@/lib/oasis.server";
 
 const ID = z.string().min(1).max(64);
 
@@ -133,8 +134,7 @@ export const crowdTurn = createServerFn({ method: "POST" })
     if (!personas.length) return { accepted: 0, rejected: 0 };
     const refs = personas.flatMap((p) => p.comment_refs ?? []);
     const comments = rows(await db.entities.Comment.filter({ publication_id: run.publication_id, ref: { $in: refs } }, { limit: 100 }));
-    const out = await db.integrations.Core.InvokeLLM({
-      prompt: `You are the crowd agent for the reader group "${segment.name}" (${segment.description}). You voice these AI readers of a newsletter. Each one is built from the real reader comments listed under their name.
+    const prompt = `You are the crowd agent for the reader group "${segment.name}" (${segment.description}). You voice these AI readers of a newsletter. Each one is built from the real reader comments listed under their name.
 ${personas
   .map((p) => `${p.name}: ${p.situation}\n${comments.filter((c) => p.comment_refs.includes(c.ref)).map((c) => `  comment#${c.ref}: "${c.text}"`).join("\n")}`)
   .join("\n")}
@@ -145,10 +145,26 @@ BODY: ${run.body}
 
 Post exactly one line per reader, reacting as that reader honestly would, in this exact format:
 REACTION | <reader name> | <BUY, SCROLL or ROAST> | "<one sentence in the reader's own voice>" | comment#<id> | theme:<${THEMES.join(", ")}>
-BUY means they would click or buy. SCROLL means they would scroll past. ROAST means they would mock or object to the ad. Do not be kind: react the way the comments say this person thinks. The comment id must be one of that reader's own comments above, the one that best explains the reaction. theme is the main reason for the reaction.`,
-      response_json_schema: { type: "object", properties: { messages: { type: "array", items: { type: "string" } } }, required: ["messages"] },
-    });
-    return ingest(db, run, (out.messages ?? []).slice(0, 6).map((m) => String(m).slice(0, 500)));
+BUY means they would click or buy. SCROLL means they would scroll past. ROAST means they would mock or object to the ad. Do not be kind: react the way the comments say this person thinks. The comment id must be one of that reader's own comments above, the one that best explains the reaction. theme is the main reason for the reaction. Reply with only those lines.`;
+    // Live path: the crowd agent in the Oasis room. Safe mode: same prompt through Base44 AI if Oasis is
+    // not configured or has not answered in time. Either way every line goes through the same ingest gate.
+    let lines = [];
+    let mode = "oasis";
+    try {
+      lines = await askOasisCrowd(prompt, personas.map((p) => p.name));
+    } catch (e) {
+      console.error("[oasis]", e);
+    }
+    if (!lines.length) {
+      mode = "safe";
+      const out = await db.integrations.Core.InvokeLLM({
+        prompt,
+        response_json_schema: { type: "object", properties: { messages: { type: "array", items: { type: "string" } } }, required: ["messages"] },
+      });
+      lines = out.messages ?? [];
+    }
+    const result = await ingest(db, run, lines.slice(0, 6).map((m) => String(m).slice(0, 500)));
+    return { ...result, mode };
   });
 
 // Anything typed or pasted into the room (for example lines copied from an outside agent room) goes through the same gate.
@@ -159,6 +175,7 @@ export const postToRoom = createServerFn({ method: "POST" })
     const db = editorDb(context);
     const run = await runningRun(db, data.run_id);
     if (!run) return { error: "This run is closed. Messages are only accepted while a run is live." };
+    await mirrorToOasis(data.text);
     return ingest(db, run, data.text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 20));
   });
 
