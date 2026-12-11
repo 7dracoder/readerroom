@@ -152,7 +152,7 @@ export const updatePersona = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const ALL = ["Payout", "RejectedEvent", "Poll", "Theme", "Reaction", "Rewrite", "Run", "Claim", "Ad", "Persona", "Segment", "Comment", "Publication"];
+const ALL = ["Clip", "Payout", "RejectedEvent", "Poll", "Theme", "Reaction", "Rewrite", "Run", "Claim", "Ad", "Persona", "Segment", "Comment", "Publication"];
 
 export const clearEverything = createServerFn({ method: "POST" })
   .middleware([requireUser])

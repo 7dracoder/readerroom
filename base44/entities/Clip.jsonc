@@ -1,0 +1,81 @@
+{
+  "name": "Clip",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "reaction_id": {
+      "type": "string"
+    },
+    "persona_id": {
+      "type": "string"
+    },
+    "persona_name": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Illustrated portrait of the AI reader, reused for that reader's later videos"
+    },
+    "audio_url": {
+      "type": "string",
+      "description": "The reaction's quote as speech"
+    },
+    "job_id": {
+      "type": "string",
+      "description": "VEED render job"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "rendering",
+        "ready",
+        "failed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ]
+    },
+    "video_url": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When VEED may stop serving the video"
+    },
+    "error": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "reaction_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

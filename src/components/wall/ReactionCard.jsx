@@ -4,7 +4,7 @@ const STYLE = {
   ROAST: { card: "border-red-700 bg-red-100", tag: "bg-red-700" },
 };
 
-export default function ReactionCard({ reaction }) {
+export default function ReactionCard({ reaction, children }) {
   const s = STYLE[reaction.verdict];
   return (
     <article className={`border-2 p-4 ${s.card}`}>
@@ -20,6 +20,7 @@ export default function ReactionCard({ reaction }) {
         <span className="font-mono font-bold">comment#{reaction.comment_ref}</span>
         <span className="ml-1 text-muted-foreground">Real reader: "{reaction.comment_text}"</span>
       </p>
+      {children}
     </article>
   );
 }

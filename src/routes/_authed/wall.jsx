@@ -5,9 +5,11 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import RejectedLog from "@/components/RejectedLog";
 import ReactionCard from "@/components/wall/ReactionCard";
+import ReactionClip from "@/components/wall/ReactionClip";
 import RoomInput from "@/components/wall/RoomInput";
 import WallTally from "@/components/wall/WallTally";
 import useAdState from "@/hooks/useAdState";
+import useClips from "@/hooks/useClips";
 import useWall from "@/hooks/useWall";
 import { rewriteAd } from "@/lib/ad-fns";
 import { call } from "@/lib/call";
@@ -25,6 +27,7 @@ function WallPage() {
   const [liveId, setLiveId] = useState(null);
   const runId = liveId ?? run?.id;
   const { reactions, rejected } = useWall(runId);
+  const { clips, starting, start } = useClips(runId);
 
   async function test(rewrite_id) {
     setBusy("run");
@@ -79,7 +82,11 @@ function WallPage() {
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {reactions.map((r) => <ReactionCard key={r.id} reaction={r} />)}
+          {reactions.map((r) => (
+            <ReactionCard key={r.id} reaction={r}>
+              <ReactionClip clip={clips[r.id]} starting={starting[r.id]} onMake={() => start(r.id)} />
+            </ReactionCard>
+          ))}
         </div>
       )}
 
