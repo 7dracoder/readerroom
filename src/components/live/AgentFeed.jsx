@@ -93,9 +93,11 @@ export default function AgentFeed({ reactions, rejected, system, segments, live,
   ].sort((a, b) => a.t - b.t);
   const reacted = new Set(reactions.map((r) => r.segment_name));
   const waiting = live ? segments.filter((s) => !reacted.has(s.name)) : [];
-  const end = useRef(null);
+  const box = useRef(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // Scroll only inside the feed, never the page, so the page doesn't jump while agents post.
+    const el = box.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [items.length, waiting.length]);
 
   return (
@@ -104,7 +106,7 @@ export default function AgentFeed({ reactions, rejected, system, segments, live,
         <h2 className="text-lg font-bold">Agent Room</h2>
         <span className="text-xs text-neutral-500">{segments.length} crowd agents · guardian on</span>
       </header>
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+      <div ref={box} className="flex-1 space-y-3 overflow-y-auto p-4">
         {items.length === 0 && !waiting.length && <p className="pt-10 text-center text-sm text-neutral-400">The room is quiet. Start a test and the agents will talk here.</p>}
         {items.map((it) =>
           it.type === "reaction" ? (
@@ -118,7 +120,6 @@ export default function AgentFeed({ reactions, rejected, system, segments, live,
         {waiting.map((s) => (
           <Typing key={s.id} label={`Crowd agent · ${s.name}`} color={segColor(s.name)} />
         ))}
-        <div ref={end} />
       </div>
       {children && <div className="border-t border-neutral-200 p-3">{children}</div>}
     </section>

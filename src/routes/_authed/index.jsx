@@ -50,6 +50,23 @@ function WallPage() {
   const { reactions, rejected } = useWall(runId);
   const revealed = useReveal(reactions);
   const feedRef = useRef(null);
+  const crowdRef = useRef(null);
+  // One slow, eased scroll down to the crowd when the crowd starts reacting.
+  const glideToCrowd = () => {
+    const el = crowdRef.current;
+    if (!el || typeof window === "undefined") return;
+    const from = window.scrollY;
+    const to = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 24);
+    const ms = 1400;
+    let t0;
+    const step = (now) => {
+      t0 ??= now;
+      const k = Math.min(1, (now - t0) / ms);
+      window.scrollTo(0, from + (to - from) * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
 
   const say = (text, extra = {}) => setSystem((s) => [...s, { id: `sys-${Date.now()}-${s.length}`, at: Date.now(), text, ...extra }]);
 
@@ -69,6 +86,7 @@ function WallPage() {
     if (res) {
       const run_id = res.run.id;
       setLiveId(run_id);
+      glideToCrowd();
       const voters = rewrite_id ? crowd.personas.filter((p) => p.half === "holdout").length : crowd.personas.length;
       say(`Room opened · ${res.segment_ids.length} crowd agents · ${voters} readers voting · run #${run_id.slice(-4)}`);
       const results = await Promise.all(res.segment_ids.map((segment_id) => call(() => fns.turn({ data: { run_id, segment_id } }))));
@@ -238,7 +256,7 @@ function WallPage() {
             {run?.status === "running" || liveId ? <RoomInput runId={runId} /> : <p className="text-center text-xs text-neutral-400">The room takes messages only while a run is live.</p>}
           </AgentFeed>
         </div>
-        <div className="order-1 lg:col-span-2 2xl:order-2 2xl:col-span-1">
+        <div ref={crowdRef} className="order-1 lg:col-span-2 2xl:order-2 2xl:col-span-1">
           <CrowdGrid segments={crowd.segments} personas={crowd.personas} reactions={revealed} live={busy === "run"} rewriteRun={isRewriteRun} />
         </div>
         <div className="order-3">

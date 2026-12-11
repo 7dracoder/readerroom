@@ -59,7 +59,7 @@ export const saveAd = createServerFn({ method: "POST" })
       brand_name: z.string().trim().min(1).max(80),
       headline: z.string().trim().min(3).max(200),
       body: z.string().trim().min(3).max(1500),
-      product_url: z.string().trim().url().max(500).regex(/^https?:\/\//i),
+      product_url: z.string().trim().url().max(4000).regex(/^https?:\/\//i),
       product_page_text: z.string().max(20000).optional(),
       image_uri: z.string().max(500).optional(),
     }),
@@ -137,7 +137,7 @@ Headline: at most 12 words. Body: at most 60 words.`,
 // (the kind a brand would send a newsletter), so the whole Gauntlet can run end to end.
 export const draftAdFromPage = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ product_url: z.string().trim().url().max(500).regex(/^https?:\/\//i) }))
+  .validator(z.object({ product_url: z.string().trim().url().max(4000).regex(/^https?:\/\//i) }))
   .handler(async ({ data, context }) => {
     const db = editorDb(context);
     const pageText = await fetchPageText(data.product_url);

@@ -43,7 +43,7 @@ export default function AdForm({ onSaved }) {
         <Label htmlFor="image">Ad image (optional)</Label>
         <Input id="image" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </div>
-      <div className="space-y-1.5"><Label htmlFor="product_url">Product page link</Label><Input required type="url" maxLength={500} placeholder="https://" {...field("product_url")} /></div>
+      <div className="space-y-1.5"><Label htmlFor="product_url">Product page link</Label><Input required type="url" maxLength={4000} placeholder="https://" {...field("product_url")} /></div>
       <div className="space-y-1.5">
         <Label htmlFor="product_page_text">Product page text (only if the link can't be read)</Label>
         <Textarea rows={3} maxLength={20000} {...field("product_page_text")} />
