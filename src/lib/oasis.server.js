@@ -21,7 +21,7 @@ const msgText = (m) => String(m?.content ?? m?.text ?? m?.body ?? "");
 const msgTime = (m) => new Date(m?.sent_at ?? m?.created_at ?? m?.timestamp ?? 0).getTime();
 
 // Returns this segment's REACTION lines from the crowd agent, or [] on timeout (caller falls back to Safe mode).
-export async function askOasisCrowd(prompt, names, { timeoutMs = 40000 } = {}) {
+export async function askOasisCrowd(prompt, names, { timeoutMs = 75000 } = {}) {
   if (!oasisReady()) return [];
   const room = get("OASIS_ROOM_ID");
   const agent = get("OASIS_CROWD_AGENT_ID");
