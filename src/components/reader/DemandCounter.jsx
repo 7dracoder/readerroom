@@ -33,7 +33,7 @@ export default function DemandCounter({ bloc }) {
         </h1>
       </div>
       <div className="mt-6 h-3 w-full border border-foreground bg-card">
-        <motion.div className="h-full bg-foreground" animate={{ width: `${pct}%` }} initial={false} />
+        <motion.div className="h-full bg-primary" animate={{ width: `${pct}%` }} initial={false} />
       </div>
       <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm">
         <span>{line}</span>
